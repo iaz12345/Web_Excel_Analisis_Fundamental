@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fundamental Analysis Market Report — PT. Trijaya Pratama</title>
+
+  <!-- ExcelJS & FileSaver CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== CSS CUSTOM PROPERTIES ===== */
+    :root {
+      --bg-canvas: linear-gradient(135deg, #F0F4F8 0%, #E3F2FD 50%, #EEF4FB 100%);
+      --bg-container: #FFFFFF;
+      --bg-container-alt: #F7FAFD;
+      --bg-block: #FFFFFF;
+      --bg-block-border: #D6E4F0;
+      --bg-input: #F8FBFF;
+      --bg-input-focus: #FFFFFF;
+      --bg-header: #FFFFFF;
+      --bg-table-head: #1E3A5F;
+      --bg-table-even: #EBF4FF;
+      --bg-table-odd: #F8FBFF;
+      --bg-table-hover: #D6EAFF;
+      --text-primary: #1A202C;
+      --text-secondary: #4A5568;
+      --text-muted: #718096;
+      --text-inverse: #FFFFFF;
+      --text-header-cell: #FFFFFF;
+      --accent-primary: #0275d8;
+      --accent-primary-hover: #0260b5;
+      --accent-secondary: #17a2b8;
+      --accent-danger: #e74c3c;
+      --accent-danger-hover: #c0392b;
+      --accent-success: #27ae60;
+      --border-light: #D6E4F0;
+      --border-input: #CBD5E0;
+      --border-input-focus: #0275d8;
+      --shadow-sm: 0 2px 8px rgba(2, 117, 216, 0.08);
+      --shadow-md: 0 4px 20px rgba(2, 117, 216, 0.12);
+      --shadow-lg: 0 8px 40px rgba(2, 117, 216, 0.15);
+      --shadow-block: 0 2px 12px rgba(26, 32, 44, 0.07);
+      --toggle-bg: #CBD5E0;
+      --toggle-thumb: #FFFFFF;
+      --toggle-active-bg: #0275d8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: linear-gradient(135deg, #0B132B 0%, #1C2541 50%, #0F1B35 100%);
+      --bg-container: #1A2744;
+      --bg-container-alt: #1E2D50;
+      --bg-block: #222E50;
+      --bg-block-border: #2D3F6B;
+      --bg-input: #1A2540;
+      --bg-input-focus: #1E2D50;
+      --bg-header: #141F3A;
+      --bg-table-head: #0F2260;
+      --bg-table-even: #1E2D50;
+      --bg-table-odd: #222E50;
+      --bg-table-hover: #2A3D6E;
+      --text-primary: #E2E8F0;
+      --text-secondary: #A0AEC0;
+      --text-muted: #718096;
+      --text-inverse: #0B132B;
+      --text-header-cell: #E2E8F0;
+      --accent-primary: #3A86FF;
+      --accent-primary-hover: #5A9DFF;
+      --accent-secondary: #48CAE4;
+      --accent-danger: #FC5C65;
+      --accent-danger-hover: #FA3645;
+      --accent-success: #43D9A0;
+      --border-light: #2D3F6B;
+      --border-input: #2D3F6B;
+      --border-input-focus: #3A86FF;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
+      --shadow-block: 0 2px 12px rgba(0, 0, 0, 0.3);
+      --toggle-bg: #2D3F6B;
+      --toggle-thumb: #3A86FF;
+      --toggle-active-bg: #3A86FF;
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: var(--transition);
+      line-height: 1.6;
+    }
+
+    /* ===== ANIMATED BACKGROUND PARTICLES ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(2,117,216,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(23,162,184,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(0,100,200,0.03) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    [data-theme="dark"] body::before {
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(58,134,255,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(72,202,228,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(15,34,96,0.4) 0%, transparent 70%);
+    }
+
+    /* ===== TOP HEADER BAR ===== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: var(--transition);
+    }
+
+    .header-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-brand .company-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .header-brand .app-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      transition: var(--transition);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ===== THEME TOGGLE ===== */
+    .theme-toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-icon {
+      font-size: 16px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .theme-toggle {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .theme-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--toggle-bg);
+      border-radius: 14px;
+      transition: var(--transition);
+      border: 1.5px solid var(--border-light);
+    }
+
+    .theme-toggle input:checked + .toggle-track {
+      background: var(--toggle-active-bg);
+      border-color: var(--toggle-active-bg);
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: var(--toggle-thumb);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      transition: var(--transition);
+    }
+
+    .theme-toggle input:checked ~ .toggle-thumb {
+      transform: translateX(24px);
+    }
+
+    /* ===== MAIN CONTENT WRAPPER ===== */
+    .app-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    /* ===== SECTION TITLE ===== */
+    .section-header {
+      margin-bottom: 24px;
+    }
+
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .section-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .section-divider {
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), transparent);
+      margin-top: 10px;
+      border-radius: 2px;
+      opacity: 0.5;
+    }
+
+    /* ===== FORM CONTAINER ===== */
+    #dynamicFormContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ===== INPUT BLOCK ===== */
+    .input-block {
+      background: var(--bg-block);
+      border: 1.5px solid var(--bg-block-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-block);
+      transition: var(--transition);
+      position: relative;
+      animation: blockSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes blockSlideIn {
+      from { opacity: 0; transform: translateY(-16px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .input-block:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-primary);
+    }
+
+    .block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .block-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-label .block-num {
+      background: var(--accent-primary);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ===== FORM GRID ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid .span-2 {
+        grid-column: span 2;
+      }
+      .form-grid .span-3 {
+        grid-column: span 3;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .form-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* ===== FORM GROUP ===== */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: var(--transition);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-input);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      width: 100%;
+      transition: var(--transition);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-group input[type="datetime-local"] {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.55;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--border-input-focus);
+      background: var(--bg-input-focus);
+      box-shadow: 0 0 0 3px rgba(2,117,216,0.12);
+    }
+
+    [data-theme="dark"] .form-group input:focus,
+    [data-theme="dark"] .form-group textarea:focus {
+      box-shadow: 0 0 0 3px rgba(58,134,255,0.18);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 13px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 20px;
+      transition: var(--transition);
+      white-space: nowrap;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), #0d8fe0);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(2,117,216,0.3);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--accent-primary-hover), #0a7cc8); box-shadow: 0 6px 20px rgba(2,117,216,0.4); }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--accent-success), #2ed67a);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(39,174,96,0.3);
+    }
+    .btn-success:hover { filter: brightness(1.08); box-shadow: 0 6px 20px rgba(39,174,96,0.4); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-danger), #f06352);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(231,76,60,0.25);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-danger:hover { background: linear-gradient(135deg, var(--accent-danger-hover), #e0523f); }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    .btn-outline:hover { background: var(--accent-primary); color: #fff; }
+
+    /* ===== ACTION TOOLBAR ===== */
+    .action-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 28px 0 32px;
+      padding: 20px 24px;
+      background: var(--bg-block);
+      border: 1.5px solid var(--bg-block-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .action-toolbar .spacer { flex: 1; }
+
+    .entry-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* ===== LIVE REPORT TABLE ===== */
+    .report-section {
+      margin-top: 40px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+    }
+
+    table {
+      min-width: 1060px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--bg-block);
+      transition: var(--transition);
+    }
+
+    thead tr {
+      background: var(--bg-table-head);
+    }
+
+    thead th {
+      color: var(--text-header-cell);
+      font-family: 'Playfair Display', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 14px 16px;
+      text-align: center;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      transition: var(--transition);
+    }
+
+    thead th:first-child { text-align: left; border-radius: 0; }
+    thead th:last-child { border-right: none; }
+
+    tbody tr:nth-child(even) { background: var(--bg-table-even); }
+    tbody tr:nth-child(odd) { background: var(--bg-table-odd); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-light);
+      transition: background 0.18s ease;
+    }
+
+    tbody tr:hover { background: var(--bg-table-hover); }
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 12px 16px;
+      color: var(--text-primary);
+      vertical-align: top;
+      border-right: 1px solid var(--border-light);
+      transition: var(--transition);
+      line-height: 1.5;
+    }
+
+    tbody td:last-child { border-right: none; }
+    tbody td:first-child { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-secondary); min-width: 190px; }
+
+    .td-center { text-align: center; }
+    .td-nation { font-weight: 700; color: var(--accent-primary); font-size: 13px; letter-spacing: 0.04em; }
+    .td-num { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+    .td-definition { max-width: 300px; word-break: break-word; font-size: 12.5px; line-height: 1.55; }
+    .td-impact { max-width: 300px; word-break: break-word; font-size: 12.5px; line-height: 1.55; }
+
+    .empty-table-msg {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-table-msg .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-table-msg p { font-size: 14px; }
+
+    /* ===== TOAST NOTIFICATION ===== */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      right: 24px;
+      z-index: 9999;
+      background: var(--accent-primary);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      max-width: 340px;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #toast.error { background: var(--accent-danger); }
+    #toast.success { background: var(--accent-success); }
+
+    /* ===== FOOTER ===== */
+    .app-footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--text-muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border-light);
+      margin-top: 60px;
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+
+    .app-footer span { color: var(--accent-primary); font-weight: 600; }
+
+    /* ===== SCROLLBAR STYLING ===== */
+    .table-wrapper::-webkit-scrollbar { height: 6px; }
+    .table-wrapper::-webkit-scrollbar-track { background: var(--bg-input); border-radius: 3px; }
+    .table-wrapper::-webkit-scrollbar-thumb { background: var(--accent-primary); border-radius: 3px; opacity: 0.6; }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 767px) {
+      .app-header { padding: 10px 14px; }
+      .header-brand .app-title { font-size: 15px; }
+      .app-main { padding: 16px 12px 50px; }
+      .input-block { padding: 16px 14px; }
+      .action-toolbar { padding: 14px; gap: 10px; }
+      .btn { width: 100%; justify-content: center; }
+      .action-toolbar .spacer { display: none; }
+      .entry-counter { width: 100%; text-align: center; }
+      .section-header h2 { font-size: 18px; }
+    }
+
+    @media (min-width: 768px) {
+      .btn { width: auto; }
+    }
+
+    /* ===== FOCUS ACCESSIBILITY ===== */
+    .btn:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2.5px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="company-name">Mesin Input Beta (By Diaz Hugo A)</span>
+      <span class="app-title">Fundamental Analysis Report</span>
+    </div>
+    <div class="header-controls">
+      <div class="theme-toggle-wrapper" title="Toggle Light / Dark Mode">
+        <span class="theme-icon">☀️</span>
+        <label class="theme-toggle" aria-label="Toggle dark mode">
+          <input type="checkbox" id="themeToggle" />
+          <span class="toggle-track"></span>
+          <span class="toggle-thumb"></span>
+        </label>
+        <span class="theme-icon">🌙</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN APP ===== -->
+  <main class="app-main">
+
+    <!-- FORM SECTION -->
+    <div class="section-header">
+      <h2>📋 Data Entry Panel</h2>
+      <p>Fill in each block with the fundamental economic event details. Add multiple events as needed.</p>
+      <div class="section-divider"></div>
+    </div>
+
+    <div id="dynamicFormContainer">
+      <!-- Blocks injected by JS -->
+    </div>
+
+    <!-- ACTION TOOLBAR -->
+    <div class="action-toolbar">
+      <button class="btn btn-outline" id="addBlockBtn" onclick="addBlock()">
+        ➕ Add More News / Event
+      </button>
+      <div class="spacer"></div>
+      <div class="entry-counter" id="entryCounter">0 entries recorded</div>
+      <button class="btn btn-primary" onclick="submitAllData()">
+        📊 Generate Report Table
+      </button>
+      <button class="btn btn-success" onclick="downloadExcel()">
+        📥 Download Excel Siap Cetak
+      </button>
+    </div>
+
+    <!-- LIVE REPORT TABLE SECTION -->
+    <div class="report-section">
+      <div class="section-header">
+        <h2>📈 Live Market Report Table</h2>
+        <p>Live preview of all submitted fundamental analysis entries. Scroll horizontally on mobile.</p>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="reportTable">
+          <thead>
+            <tr>
+              <th>Date / Time</th>
+              <th>Nation</th>
+              <th>News / Event</th>
+              <th>Previous</th>
+              <th>Forecast</th>
+              <th>Actual</th>
+              <th>Definition</th>
+              <th>Impact</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody">
+            <tr>
+              <td colspan="8">
+                <div class="empty-table-msg">
+                  <div class="empty-icon">📭</div>
+                  <p>No entries submitted yet. Fill out the form above and click <strong>Generate Report Table</strong>.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    &copy; 2026 <span>Mesin Input Beta</span> — Dynamic Fundamental Analysis Market Report Input System &nbsp;|&nbsp; Engineered for professional market analysts
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"></div>
+
+  <!-- ===== JAVASCRIPT ENGINE ===== -->
+  <script>
+    // ============================================================
+    //  STATE MANAGEMENT
+    // ============================================================
+    let dataStore = [];       // Persists submitted entries
+    let blockCount = 0;       // Tracks total blocks ever created (for unique IDs)
+    let activeBlocks = [];    // Tracks currently visible block IDs
+
+    // ============================================================
+    //  THEME ENGINE
+    // ============================================================
+    const themeToggleInput = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    // Restore saved theme
+    (function initTheme() {
+      const saved = localStorage.getItem('fa_theme') || 'light';
+      if (saved === 'dark') {
+        htmlEl.setAttribute('data-theme', 'dark');
+        themeToggleInput.checked = true;
+      }
+    })();
+
+    themeToggleInput.addEventListener('change', () => {
+      const isDark = themeToggleInput.checked;
+      htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('fa_theme', isDark ? 'dark' : 'light');
+    });
+
+    // ============================================================
+    //  TOAST NOTIFICATION
+    // ============================================================
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'show ' + type;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.className = '';
+      }, 3800);
+    }
+
+    // ============================================================
+    //  DATE/TIME FORMATTER
+    // ============================================================
+    function formatDateTime(isoStr) {
+      if (!isoStr) return '—';
+      try {
+        const dt = new Date(isoStr);
+        // Format: "Thursday, May 21, 2026, 19:30"
+        const datePart = dt.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+        const hours   = String(dt.getHours()).padStart(2, '0');
+        const minutes = String(dt.getMinutes()).padStart(2, '0');
+        return `${datePart}, ${hours}:${minutes}`;
+      } catch(e) {
+        return isoStr;
+      }
+    }
+
+    // ============================================================
+    //  BUILD A SINGLE INPUT BLOCK
+    // ============================================================
+    function buildBlockHTML(id, isFirst) {
+      const removeBtn = isFirst
+        ? ''
+        : `<button class="btn btn-danger" onclick="removeBlock('block-${id}')" title="Remove this block">🗑️ Remove This Block</button>`;
+
+      return `
+        <div class="input-block" id="block-${id}">
+          <div class="block-header">
+            <span class="block-label">
+              <span class="block-num" id="num-${id}">${activeBlocks.length + 1}</span>
+              News / Event Entry
+            </span>
+            ${removeBtn}
+          </div>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="dt-${id}">📅 Date &amp; Time</label>
+              <input type="datetime-local" id="dt-${id}" />
+            </div>
+
+            <div class="form-group">
+              <label for="nation-${id}">🌐 Nation / Currency</label>
+              <input type="text" id="nation-${id}" placeholder="e.g., USD, EUR, GBP, JPY" />
+            </div>
+
+            <div class="form-group">
+              <label for="news-${id}">📰 News / Event Name</label>
+              <input type="text" id="news-${id}" placeholder="e.g., Non-Farm Payrolls, Core CPI MoM" />
+            </div>
+
+            <div class="form-group">
+              <label for="prev-${id}">📌 Previous</label>
+              <input type="text" id="prev-${id}" placeholder='e.g., "0.3%", "52.4"' />
+            </div>
+
+            <div class="form-group">
+              <label for="forecast-${id}">🎯 Forecast</label>
+              <input type="text" id="forecast-${id}" placeholder="Consensus market estimate" />
+            </div>
+
+            <div class="form-group">
+              <label for="actual-${id}">✅ Actual</label>
+              <input type="text" id="actual-${id}" placeholder="Released macroeconomic figure" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="def-${id}">📖 Definition</label>
+              <textarea id="def-${id}" placeholder="Enter exhaustive grammatical, structural, or systemic definition of this economic metric..."></textarea>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="impact-${id}">⚡ Market Impact</label>
+              <textarea id="impact-${id}" placeholder="Detail the structural market movement, currency strength projection, and trading bias based on the actual vs forecast delta..."></textarea>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    //  ADD A NEW BLOCK
+    // ============================================================
+    function addBlock() {
+      blockCount++;
+      const id = blockCount;
+      activeBlocks.push(id);
+      const isFirst = activeBlocks.length === 1;
+
+      const container = document.getElementById('dynamicFormContainer');
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = buildBlockHTML(id, isFirst);
+      container.appendChild(tempDiv.firstElementChild);
+
+      renumberBlocks();
+      updateCounter();
+    }
+
+    // ============================================================
+    //  REMOVE A BLOCK
+    // ============================================================
+    function removeBlock(blockId) {
+      const el = document.getElementById(blockId);
+      if (!el) return;
+
+      // Slide out animation
+      el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'scale(0.95)';
+
+      setTimeout(() => {
+        el.remove();
+        const numId = parseInt(blockId.replace('block-', ''));
+        activeBlocks = activeBlocks.filter(id => id !== numId);
+        renumberBlocks();
+        updateCounter();
+      }, 260);
+    }
+
+    // ============================================================
+    //  RENUMBER BLOCK BADGES
+    // ============================================================
+    function renumberBlocks() {
+      const blocks = document.querySelectorAll('.input-block');
+      blocks.forEach((block, index) => {
+        const numEl = block.querySelector('.block-num');
+        if (numEl) numEl.textContent = index + 1;
+      });
+    }
+
+    // ============================================================
+    //  UPDATE ENTRY COUNTER (based on dataStore)
+    // ============================================================
+    function updateCounter() {
+      const counter = document.getElementById('entryCounter');
+      counter.textContent = `${dataStore.length} ${dataStore.length === 1 ? 'entry' : 'entries'} recorded`;
+    }
+
+    // ============================================================
+    //  READ DATA FROM A SINGLE BLOCK
+    // ============================================================
+    function readBlock(blockEl) {
+      const id = blockEl.id.replace('block-', '');
+      return {
+        datetime : document.getElementById(`dt-${id}`)?.value || '',
+        nation   : document.getElementById(`nation-${id}`)?.value.trim() || '',
+        news     : document.getElementById(`news-${id}`)?.value.trim() || '',
+        previous : document.getElementById(`prev-${id}`)?.value.trim() || '',
+        forecast : document.getElementById(`forecast-${id}`)?.value.trim() || '',
+        actual   : document.getElementById(`actual-${id}`)?.value.trim() || '',
+        definition: document.getElementById(`def-${id}`)?.value.trim() || '',
+        impact   : document.getElementById(`impact-${id}`)?.value.trim() || ''
+      };
+    }
+
+    // ============================================================
+    //  SUBMIT ALL DATA → POPULATE TABLE
+    // ============================================================
+    function submitAllData() {
+      const blocks = document.querySelectorAll('.input-block');
+      if (blocks.length === 0) {
+        showToast('⚠️ No input blocks found. Please add at least one entry.', 'error');
+        return;
+      }
+
+      const newEntries = [];
+      let hasError = false;
+
+      blocks.forEach((block, idx) => {
+        const d = readBlock(block);
+        // At minimum require datetime and news
+        if (!d.datetime && !d.news && !d.nation) {
+          // Skip completely empty blocks silently
+          return;
+        }
+        if (!d.datetime) {
+          showToast(`⚠️ Block ${idx + 1}: Date & Time is required.`, 'error');
+          hasError = true;
+          return;
+        }
+        if (!d.news) {
+          showToast(`⚠️ Block ${idx + 1}: News/Event name is required.`, 'error');
+          hasError = true;
+          return;
+        }
+        newEntries.push(d);
+      });
+
+      if (hasError) return;
+      if (newEntries.length === 0) {
+        showToast('⚠️ All blocks appear to be empty. Please enter data first.', 'error');
+        return;
+      }
+
+      // REPLACE dataStore with current submission (re-submit replaces)
+      dataStore = newEntries;
+      renderTable();
+      updateCounter();
+      showToast(`✅ ${newEntries.length} ${newEntries.length === 1 ? 'entry' : 'entries'} added to the report table.`, 'success');
+
+      // Scroll to table
+      document.querySelector('.report-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ============================================================
+    //  RENDER LIVE TABLE
+    // ============================================================
+    function renderTable() {
+      const tbody = document.getElementById('reportTableBody');
+
+      if (dataStore.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-table-msg">
+                <div class="empty-icon">📭</div>
+                <p>No entries submitted yet. Fill out the form above and click <strong>Generate Report Table</strong>.</p>
+              </div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = dataStore.map((entry, i) => `
+        <tr>
+          <td>${escapeHTML(formatDateTime(entry.datetime))}</td>
+          <td class="td-center td-nation">${escapeHTML(entry.nation) || '<span style="color:var(--text-muted)">—</span>'}</td>
+          <td>${escapeHTML(entry.news)}</td>
+          <td class="td-center td-num">${escapeHTML(entry.previous) || '<span style="color:var(--text-muted)">—</span>'}</td>
+          <td class="td-center td-num">${escapeHTML(entry.forecast) || '<span style="color:var(--text-muted)">—</span>'}</td>
+          <td class="td-center td-num">${escapeHTML(entry.actual) || '<span style="color:var(--text-muted)">—</span>'}</td>
+          <td class="td-definition">${escapeHTML(entry.definition) || '<span style="color:var(--text-muted)">—</span>'}</td>
+          <td class="td-impact">${escapeHTML(entry.impact) || '<span style="color:var(--text-muted)">—</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;')
+        .replace(/\n/g, '<br>');
+    }
+
+    // ============================================================
+    //  DOWNLOAD EXCEL — ExcelJS ENGINE
+    // ============================================================
+    async function downloadExcel() {
+      if (dataStore.length === 0) {
+        showToast('⚠️ The report table is empty. Please generate the report first before exporting.', 'error');
+        return;
+      }
+
+      showToast('⏳ Building professional Excel workbook...', 'info');
+
+      try {
+        const workbook  = new ExcelJS.Workbook();
+        workbook.creator  = 'PT. Trijaya Pratama — FA Report System';
+        workbook.created  = new Date();
+        workbook.modified = new Date();
+
+        const sheet = workbook.addWorksheet('FA Market Report', {
+          pageSetup: {
+            paperSize: 9,           // A4
+            orientation: 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            margins: { left: 0.5, right: 0.5, top: 0.7, bottom: 0.7, header: 0.3, footer: 0.3 }
+          }
+        });
+
+        // ---- COLUMN DEFINITIONS ----
+        sheet.columns = [
+          { key: 'datetime',   width: 28 },
+          { key: 'nation',     width: 10 },
+          { key: 'news',       width: 26 },
+          { key: 'previous',   width: 12 },
+          { key: 'forecast',   width: 12 },
+          { key: 'actual',     width: 12 },
+          { key: 'definition', width: 45 },
+          { key: 'impact',     width: 45 }
+        ];
+
+        // ---- HEADER ROW ----
+        const headerRow = sheet.addRow([
+          'Date / Time', 'Nation', 'News / Event', 'Previous', 'Forecast', 'Actual', 'Definition', 'Market Impact'
+        ]);
+        headerRow.height = 29;
+
+        const headerFont    = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+        const headerFill    = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E88E5' } };
+        const headerAlign   = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        const headerBorder  = buildBorder('FFB0BEC5');
+
+        headerRow.eachCell(cell => {
+          cell.font      = headerFont;
+          cell.fill      = headerFill;
+          cell.alignment = headerAlign;
+          cell.border    = headerBorder;
+        });
+
+        // ---- DATA ROWS ----
+        const dataFont   = { name: 'Times New Roman', size: 12 };
+        const borderDef  = buildBorder('FFD0D7DE');
+
+        // Alignment configs for each column (by index 1–8)
+        const alignLeft   = { horizontal: 'left',   vertical: 'top', wrapText: true };
+        const alignCenter = { horizontal: 'center', vertical: 'top', wrapText: true };
+        const colAlignments = [
+          alignLeft,    // 1: Date/Time
+          alignCenter,  // 2: Nation
+          alignLeft,    // 3: News
+          alignCenter,  // 4: Previous
+          alignCenter,  // 5: Forecast
+          alignCenter,  // 6: Actual
+          alignLeft,    // 7: Definition
+          alignLeft     // 8: Impact
+        ];
+
+        dataStore.forEach((entry, rowIndex) => {
+          const isEven  = rowIndex % 2 === 0;
+          const fillARGB = isEven ? 'FFE3F2FD' : 'FFFFFFFF';
+
+          const row = sheet.addRow([
+            formatDateTime(entry.datetime),
+            entry.nation     || '',
+            entry.news       || '',
+            entry.previous   || '',
+            entry.forecast   || '',
+            entry.actual     || '',
+            entry.definition || '',
+            entry.impact     || ''
+          ]);
+          row.height = 40;
+
+          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            cell.font      = dataFont;
+            cell.fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillARGB } };
+            cell.alignment = colAlignments[colNumber - 1] || alignLeft;
+            cell.border    = borderDef;
+          });
+        });
+
+        // ---- GENERATE & SAVE ----
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob   = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+
+        const timestamp = new Date().toISOString().slice(0,10).replace(/-/g,'');
+        saveAs(blob, `FA_Market_Report_PT_Trijaya_${timestamp}.xlsx`);
+        showToast('✅ Excel workbook downloaded successfully!', 'success');
+
+      } catch (err) {
+        console.error('ExcelJS error:', err);
+        showToast('❌ Excel export failed. Please check console for details.', 'error');
+      }
+    }
+
+    // ---- HELPER: Build a uniform thin border object ----
+    function buildBorder(argbColor) {
+      const style = { style: 'thin', color: { argb: argbColor } };
+      return { top: style, left: style, bottom: style, right: style };
+    }
+
+    // ============================================================
+    //  INITIALISE: load with one block ready
+    // ============================================================
+    (function init() {
+      addBlock();
+    })();
+
+  </script>
+</body>
+</html>
